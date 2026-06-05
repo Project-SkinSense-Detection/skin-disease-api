@@ -27,23 +27,7 @@ class CustomDense(Layer):
 
     def call(self, inputs):
         return self.activation(tf.matmul(inputs, self.w) + self.b)
-    
-# # Custom Convolutional layer
-# class CustomConv(Layer):
-#     def __init__(self, kernel=3, filters=64, **kwargs):
-#         super(CustomConv, self).__init__(**kwargs)
-#         self.conv = tf.keras.layers.Conv2D(
-#             filters,
-#             (kernel, kernel), 
-#             padding='same'
-#         )
-#         self.bn = tf.keras.layers.BatchNormalization()
 
-#     def call(self, inputs, training=False):
-#         x = self.conv(inputs)
-#         x = self.bn(x, training=training)
-#         return tf.nn.relu(x)
-    
 # Custom Model
 @tf.keras.utils.register_keras_serializable(package="CustomEfficientNet")
 class CustomEfficientNet(Model):
@@ -52,18 +36,15 @@ class CustomEfficientNet(Model):
         self.num_classes = num_classes
         self.include_top = include_top
         self.freeze_base = freeze_base
-        # 1. Base Pre-trained Model (EfficientNetB0)
         self.base_model = EfficientNetB0(
             input_shape=(224, 224, 3),
             include_top=include_top,
             weights='imagenet'
         )
         
-        # Optionally freeze base layers during transfer learning
         if freeze_base:
             self.base_model.trainable = False
             
-        # 2. Custom Classification Head
         self.avg_pool = tf.keras.layers.GlobalAveragePooling2D(name="avg_pool")
         self.dropout = tf.keras.layers.Dropout(0.2, name="top_dropout")
         self.classifier = CustomDense(num_classes, name="predictions")
