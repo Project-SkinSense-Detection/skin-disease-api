@@ -3,7 +3,7 @@ import tensorflow as tf
 import numpy as np
 import io
 
-from models.model_architecture import ImageClassifierModel, CustomConv, CustomDense
+from models.model_architecture import CustomEfficientNet, CustomDense
 app = FastAPI()
 model = tf.keras.models.load_model('models/best_model.keras', compile=False)
 class_names = [
